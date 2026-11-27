@@ -403,18 +403,37 @@ function later() {
   recapture = setTimeout(capture, 250);
 }
 
+let tap = null;
+
 addEventListener("pointermove", e => {
-  if (e.pointerType === "touch") lastTouch = performance.now();
-  point(e.clientX, e.clientY);
+  if (e.pointerType !== "touch") point(e.clientX, e.clientY);
 });
-for (const ev of ["pointerleave", "pointerup", "pointercancel"]) addEventListener(ev, () => { lx = ly = null; });
-addEventListener("resize", () => { fit(); later(); });
-addEventListener("scroll", later, { passive: true });
-addEventListener("click", e => {
-  if (e.target.closest("a")) return;
+addEventListener("pointerleave", () => { lx = ly = null; });
+
+addEventListener("touchstart", e => {
+  const t = e.touches[0];
+  lastTouch = performance.now();
+  lx = ly = null;
+  point(t.clientX, t.clientY);
+}, { passive: true });
+addEventListener("touchmove", e => {
+  const t = e.touches[0];
+  lastTouch = performance.now();
+  point(t.clientX, t.clientY);
+}, { passive: true });
+addEventListener("touchend", () => { lx = ly = null; }, { passive: true });
+
+addEventListener("pointerdown", e => { tap = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+addEventListener("pointerup", e => {
+  if (!tap || e.target.closest("a")) return;
+  const still = Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 10 && performance.now() - tap.t < 400;
+  tap = null;
+  if (!still) return;
   paint(rand() * 360);
   shoot();
 });
+addEventListener("resize", () => { fit(); later(); });
+addEventListener("scroll", later, { passive: true });
 
 setInterval(tick, 1000);
 fit();
