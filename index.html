@@ -80,7 +80,7 @@ li::before { content: counter(n, decimal-leading-zero); color: rgba(0, 0, 0, .5)
 .soon { animation: blink 1s steps(1) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
 
-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
 
 @media (max-width: 600px) {
   .g { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -174,6 +174,7 @@ function capture() {
   dpr = Math.min(devicePixelRatio || 1, 2);
   mosh.width = prev.width = W; mosh.height = prev.height = H;
   vals.width = W * dpr; vals.height = H * dpr;
+  mosh.style.height = vals.style.height = H + "px";
   ctx.imageSmoothingEnabled = false;
   grid();
   shoot();
@@ -400,7 +401,10 @@ function fit() {
 
 function later() {
   clearTimeout(recapture);
-  recapture = setTimeout(capture, 250);
+  recapture = setTimeout(() => {
+    if (innerWidth !== W || Math.abs(innerHeight - H) > 160) capture();
+    else shoot();
+  }, 250);
 }
 
 let tap = null;
