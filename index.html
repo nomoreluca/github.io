@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nml-011</title>
+<meta name="description" content="nml-011 makes music and digital art. Online as nomoreluca.">
+<meta name="theme-color" content="#bbbbbb">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23bbb'/%3E%3C/svg%3E">
+<meta property="og:title" content="nml-011">
+<meta property="og:description" content="nml-011 makes music and digital art. Online as nomoreluca.">
+<link rel="canonical" href="https://luca.directory/">
+<meta property="og:url" content="https://luca.directory/">
+<meta property="og:image" content="https://luca.directory/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script>
+{
+const grey = [187, 187, 187];
+const fade = [[1, 0], [.88, 14], [.7, 30], [.45, 44], [.2, 58], [.07, 66], [.02, 72], [0, 100]];
+const root = document.documentElement.style;
+
+const hsl = (h, l) => {
+  const k = n => (n + h / 30) % 12, a = Math.min(l, 1 - l);
+  return [0, 8, 4].map(n => Math.round(255 * (l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1)))));
+};
+const lum = c => c
+  .map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
+  .reduce((t, v, i) => t + v * [.2126, .7152, .0722][i], 0);
+const hex = c => "#" + c.map(v => v.toString(16).padStart(2, "0")).join("");
+
+self.paint = hue => {
+  let l = .5, top = hsl(hue, l);
+  while (lum(top) < .25 && l < .8) top = hsl(hue, l += .02);
+  const mix = t => hex(top.map((v, i) => Math.round(v * t + grey[i] * (1 - t))));
+  const opp = hex(hsl((hue + 180) % 360, l)).slice(1);
+  const plus = `<svg xmlns='http://www.w3.org/2000/svg' width='19' height='19'><path d='M9.5 1v17M1 9.5h17' stroke='%23${opp}' stroke-width='1.5'/></svg>`;
+
+  self.FADE = fade.map(([t, p]) => [mix(t), p / 100]);
+  root.setProperty("--fade", `linear-gradient(${fade.map(([t, p]) => mix(t) + " " + p + "%").join(", ")})`);
+  root.setProperty("--plus", `url("data:image/svg+xml,${plus.replace(/</g, "%3C").replace(/>/g, "%3E")}") 9 9, crosshair`);
+};
+
+paint(16.2);
+}
+</script>
+<style>
+* { box-sizing: border-box; cursor: var(--plus, crosshair); }
+html { background: #bbb; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 14px max(2.5vw, 14px);
+  display: flex;
+  flex-direction: column;
+  background: var(--fade, #bbb);
+  color: #111;
+  font: 400 13px/1.4 Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+a:hover { color: #000; text-decoration: underline; text-underline-offset: 2px; }
+.dim { color: rgba(0, 0, 0, .5); }
+
+.g { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+header, main, h1, footer { position: relative; z-index: 1; }
+main { margin-top: 22vh; }
+main p { margin: 0; max-width: 22em; }
+h1 { margin: auto 0 0; padding-top: 60px; font-weight: 400; font-size: clamp(56px, 13vw, 200px); line-height: .8; letter-spacing: -.055em; }
+footer { margin-top: 14px; }
+.social { grid-column: 4; display: flex; justify-content: flex-end; gap: 14px; }
+
+ol { grid-column: span 2; margin: 0; padding: 0; list-style: none; counter-reset: n; }
+li { display: grid; grid-template-columns: 3em 1fr auto; padding: 5px 0; border-top: 1px solid rgba(0, 0, 0, .2); counter-increment: n; }
+li:last-child { border-bottom: 1px solid rgba(0, 0, 0, .2); }
+li::before { content: counter(n, decimal-leading-zero); color: rgba(0, 0, 0, .5); }
+
+.soon { animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+
+@media (max-width: 600px) {
+  .g { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  main { margin-top: 12vh; }
+  ol { grid-column: 1 / -1; }
+  .social { grid-column: 2; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .soon { animation: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="g">
+  <span>nomore</span>
+  <span>luca</span>
+  <span>011</span>
+  <span class="dim" id="clock">Turin --:--:--</span>
+</header>
+
+<main class="g">
+  <span class="dim">about</span>
+  <p>nml-011 makes music and digital art.<br>Online as nomoreluca.</p>
+  <ol>
+    <li><a href="https://nomoreluca.bandcamp.com/">Bandcamp</a><span class="dim">nomoreluca</span></li>
+    <li><a href="https://www.youtube.com/@nomoreluca011">YouTube</a><span class="dim">@nomoreluca011</span></li>
+    <li><a href="https://www.are.na/luca-luca-luca-luca/">Are.na</a><span class="dim">luca-luca-luca-luca</span></li>
+    <li><a href="https://soundcloud.com/luca011">SoundCloud</a><span class="dim">luca011</span></li>
+    <li><span>Spotify</span><span class="dim soon">soon</span></li>
+  </ol>
+</main>
+
+<h1>nml-011</h1>
+
+<footer class="g">
+  <span class="social"><a href="https://www.instagram.com/nomoreluca/">instagram</a><a href="https://x.com/nomoreluca">x</a></span>
+</footer>
+
+<canvas id="mosh"></canvas>
+<canvas id="vals"></canvas>
+
+<script>
+{
+const TTL = 1.6;
+const SIZES = [5, 6, 6, 8, 8, 10, 12, 12, 16, 16, 20, 24, 32, 48, 64];
+const GREY = "#bbb";
+const FONT = "Helvetica, Arial, sans-serif";
+const ERRORS = ["PKT LOSS", "REF MISSING", "DCT ERR", "MB CORRUPT", "NO I-FRAME", "CRC FAIL", "MV OVERFLOW", "SLICE DROP", "QP 51", "DESYNC"];
+
+const clock = document.getElementById("clock");
+const mosh = document.getElementById("mosh"), ctx = mosh.getContext("2d");
+const vals = document.getElementById("vals"), vctx = vals.getContext("2d");
+const prev = document.createElement("canvas"), pctx = prev.getContext("2d");
+const tiny = document.createElement("canvas"), tctx = tiny.getContext("2d");
+tiny.width = tiny.height = 2;
+
+let snap = null, W = 0, H = 0, dpr = 1;
+let B = 56, R = 170, cols = 0, rows = 0;
+let life = new Float32Array(0), mv = new Float32Array(0), active = [];
+let mx = -999, my = -999, vx = 0, vy = 0, lx = null, ly = null;
+let errors = [], last = 0, dirty = false;
+
+const touchOnly = matchMedia("(hover: none)").matches;
+const ghost = { next: 1500, until: 0, x: 0, y: 0, dx: 0, dy: 0 };
+let lastTouch = -1e9, recapture;
+
+const rand = Math.random;
+const pick = a => a[Math.floor(rand() * a.length)];
+const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
+
+function tick() {
+  clock.textContent = "Turin " + new Date().toLocaleTimeString("en-GB", { timeZone: "Europe/Rome" });
+}
+
+function grid() {
+  cols = Math.ceil(W / B);
+  rows = Math.ceil(H / B);
+  life = new Float32Array(cols * rows);
+  mv = new Float32Array(cols * rows * 2);
+  active = [];
+}
+
+function wake(k) {
+  if (!life[k]) { life[k] = TTL; active.push(k); }
+}
+
+function capture() {
+  W = innerWidth; H = innerHeight;
+  dpr = Math.min(devicePixelRatio || 1, 2);
+  mosh.width = prev.width = W; mosh.height = prev.height = H;
+  vals.width = W * dpr; vals.height = H * dpr;
+  ctx.imageSmoothingEnabled = false;
+  grid();
+  shoot();
+}
+
+function shoot() {
+  snap = document.createElement("canvas");
+  snap.width = W; snap.height = H;
+  const g = snap.getContext("2d");
+
+  const page = document.body.getBoundingClientRect();
+  const grad = g.createLinearGradient(0, page.top, 0, page.bottom);
+  for (const [c, o] of self.FADE) grad.addColorStop(o, c);
+  g.fillStyle = grad;
+  g.fillRect(0, 0, W, H);
+
+  const style = el => {
+    const cs = getComputedStyle(el);
+    g.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    g.fillStyle = cs.color;
+    g.letterSpacing = cs.letterSpacing === "normal" ? "0px" : cs.letterSpacing;
+    return cs;
+  };
+
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  for (let n; (n = walk.nextNode());) {
+    if (/SCRIPT|STYLE/.test(n.parentNode.nodeName)) continue;
+    style(n.parentNode);
+    const ascent = g.measureText("H").fontBoundingBoxAscent;
+    for (const m of n.data.matchAll(/\S+/g)) {
+      range.setStart(n, m.index);
+      range.setEnd(n, m.index + m[0].length);
+      const r = range.getClientRects()[0];
+      if (r) g.fillText(m[0], r.left, r.top + ascent);
+    }
+  }
+
+  const items = document.querySelectorAll("li");
+  items.forEach((li, i) => {
+    const r = li.getBoundingClientRect(), cs = style(li);
+    g.fillStyle = cs.borderTopColor;
+    g.fillRect(r.left, r.top, r.width, 1);
+    if (i === items.length - 1) g.fillRect(r.left, r.bottom - 1, r.width, 1);
+
+    const m = g.measureText("0"), lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.4;
+    const y = r.top + parseFloat(cs.paddingTop) + (lh - m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2 + m.fontBoundingBoxAscent;
+    g.fillStyle = getComputedStyle(li, "::before").color;
+    g.fillText(String(i + 1).padStart(2, "0"), r.left, y);
+  });
+}
+
+function resize() {
+  let n; do n = pick(SIZES); while (n === B);
+  const oldB = B, oldCols = cols, oldLife = life, oldActive = active;
+  B = n; R = 40 + rand() * 130;
+  grid();
+  for (const k of oldActive) {
+    const x0 = (k % oldCols) * oldB, y0 = Math.floor(k / oldCols) * oldB;
+    const j1 = Math.min(rows - 1, Math.floor((y0 + oldB - 1) / B)), i1 = Math.min(cols - 1, Math.floor((x0 + oldB - 1) / B));
+    for (let j = Math.floor(y0 / B); j <= j1; j++) for (let i = Math.floor(x0 / B); i <= i1; i++) {
+      const q = j * cols + i;
+      if (!life[q]) active.push(q);
+      life[q] = Math.max(life[q], oldLife[k]);
+    }
+  }
+  setTimeout(resize, 90 + rand() * 600);
+}
+
+function patch() {
+  const a = rand() * Math.PI * 2, d = R * (.5 + rand() * 1.5), r = R * (.15 + rand() * .3);
+  const cx = mx + Math.cos(a) * d, cy = my + Math.sin(a) * d;
+  const i0 = Math.max(0, Math.floor((cx - r) / B)), i1 = Math.min(cols - 1, Math.floor((cx + r) / B));
+  const j0 = Math.max(0, Math.floor((cy - r) / B)), j1 = Math.min(rows - 1, Math.floor((cy + r) / B));
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+    const q = Math.hypot(i * B + B / 2 - cx, j * B + B / 2 - cy);
+    if (q < r && rand() < (1 - q / r) * .8) wake(j * cols + i);
+  }
+}
+
+function streak() {
+  const j = Math.floor((my + (rand() - .5) * R * 5) / B), i0 = Math.floor((mx + (rand() - .5) * R * 5) / B);
+  if (j < 0 || j >= rows) return;
+  const i1 = Math.min(cols, i0 + 2 + Math.floor(rand() * 4));
+  for (let i = Math.max(0, i0); i < i1; i++) wake(j * cols + i);
+}
+
+function tear() {
+  const j0 = Math.floor((my + (rand() - .5) * R * 2) / B), h = 1 + Math.floor(rand() * 3);
+  const c = mx + (rand() - .5) * R * 2;
+  const i0 = Math.max(0, Math.floor((c - R * .6) / B)), i1 = Math.min(cols, Math.ceil((c + R * .6) / B));
+  if (j0 < 0 || j0 + h > rows || i1 <= i0) return;
+  const x = i0 * B, y = j0 * B, w = (i1 - i0) * B, shift = (rand() < .5 ? -1 : 1) * (20 + rand() * 180);
+  ctx.drawImage(prev, x - shift, y, w, h * B, x, y, w, h * B);
+  for (let j = j0; j < j0 + h; j++) for (let i = i0; i < i1; i++) wake(j * cols + i);
+}
+
+function decode(dt) {
+  const next = [];
+  for (const k of active) {
+    const i = k % cols, j = (k - i) / cols, x = i * B, y = j * B;
+
+    life[k] -= dt;
+    if (life[k] <= 0) {
+      life[k] = mv[2 * k] = mv[2 * k + 1] = 0;
+      ctx.clearRect(x, y, B, B);
+      continue;
+    }
+    next.push(k);
+
+    const w = Math.hypot(x + B / 2 - mx, y + B / 2 - my) < R ? 1 : .5;
+    const miss = hash(i + B, j) < .45 ? (hash(j, i + B) - .5) * B * 1.6 : 0;
+    let ox = (vx * 3.2 + miss) * w, oy = (vy * 3.2 - miss * .6) * w;
+    if (hash(j + B, i) < .3) { ox = Math.round(ox / (B / 2)) * B / 2; oy = Math.round(oy / (B / 2)) * B / 2; }
+    mv[2 * k] = ox; mv[2 * k + 1] = oy;
+    if (Math.abs(ox) + Math.abs(oy) < .5) continue;
+
+    const r = rand();
+    if (r < .03) {
+      tctx.drawImage(prev, x - ox, y - oy, B, B, 0, 0, 2, 2);
+      ctx.drawImage(tiny, 0, 0, 2, 2, x, y, B, B);
+    } else {
+      const off = r < .045 ? (rand() < .5 ? -2 : 2) * B : 0;
+      ctx.drawImage(prev, x - ox + off, y - oy, B, B, x, y, B, B);
+    }
+  }
+  active = next;
+  if (!active.length) ctx.clearRect(0, 0, W, H);
+}
+
+function drawValues() {
+  const step = Math.max(26, W / 44);
+  vctx.font = "400 9px " + FONT;
+  vctx.beginPath();
+  for (let y = 0; y < H; y += step) for (let x = 0; x < W; x += step) {
+    const k = Math.min(rows - 1, Math.floor(y / B)) * cols + Math.min(cols - 1, Math.floor(x / B));
+    if (!life[k]) continue;
+    const dx = mv[2 * k], dy = mv[2 * k + 1], m = Math.hypot(dx, dy);
+    vctx.fillText(m < .3 ? "·" : m.toFixed(1), x + 2, y + 2);
+    if (m < .3) continue;
+    const f = Math.min(1, m / 12) * step * .45 / m, cx = x + step / 2, cy = y + step / 2;
+    vctx.moveTo(cx, cy);
+    vctx.lineTo(cx + dx * f, cy + dy * f);
+  }
+  vctx.stroke();
+}
+
+function drawErrors(now) {
+  vctx.font = "500 11px " + FONT;
+  if (active.length && rand() < .08) {
+    const t = pick(ERRORS) + " 0x" + Math.floor(rand() * 256).toString(16).toUpperCase().padStart(2, "0");
+    const w = Math.min(W, Math.ceil(vctx.measureText(t).width + 12 + rand() * 60)), h = rand() < .3 ? 36 : 18;
+    errors.push({ t, w, h, born: now, life: 220 + rand() * 500, x: Math.floor(rand() * (W - w) / 8) * 8, y: Math.floor(rand() * (H - h) / 18) * 18 });
+  }
+  errors = errors.filter(e => now - e.born < e.life);
+  for (const e of errors) {
+    vctx.fillRect(e.x, e.y, e.w, e.h);
+    vctx.globalCompositeOperation = "destination-out";
+    vctx.fillText(e.t, e.x + 6, e.y + (e.h - 11) / 2);
+    vctx.globalCompositeOperation = "source-over";
+  }
+}
+
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(.1, (now - (last || now)) / 1000);
+  last = now;
+
+  haunt(now);
+  vx *= .92; vy *= .92;
+  const speed = Math.hypot(vx, vy);
+
+  if (!active.length && speed < .4 && !errors.length) {
+    if (dirty) { ctx.clearRect(0, 0, W, H); vctx.clearRect(0, 0, vals.width, vals.height); dirty = false; }
+    return;
+  }
+  dirty = true;
+
+  pctx.drawImage(snap, 0, 0);
+  pctx.drawImage(mosh, 0, 0);
+
+  if (speed > .4 && rand() < .1) patch();
+  if (speed > 1 && rand() < .35) streak();
+  if (speed > 1 && rand() < .05) tear();
+  decode(dt);
+
+  vctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  vctx.clearRect(0, 0, W, H);
+  vctx.fillStyle = vctx.strokeStyle = GREY;
+  vctx.textBaseline = "top";
+  vctx.lineWidth = 1;
+  drawValues();
+  drawErrors(now);
+}
+
+function point(x, y) {
+  mx = x; my = y;
+  if (lx !== null) { vx = vx * .6 + (mx - lx) * .4; vy = vy * .6 + (my - ly) * .4; }
+  lx = mx; ly = my;
+}
+
+function haunt(now) {
+  if (!touchOnly || now - lastTouch < 2500) return;
+  const g = ghost;
+  if (now > g.until && now > g.next) {
+    const a = rand() * Math.PI * 2, v = 6 + rand() * 14;
+    Object.assign(g, {
+      x: rand() * W, y: rand() * H, dx: Math.cos(a) * v, dy: Math.sin(a) * v,
+      until: now + 700 + rand() * 1500, next: now + 2500 + rand() * 4000,
+    });
+    lx = ly = null;
+  }
+  if (now < g.until) {
+    g.dx += (rand() - .5) * 4; g.dy += (rand() - .5) * 4;
+    g.x = Math.min(W, Math.max(0, g.x + g.dx));
+    g.y = Math.min(H, Math.max(0, g.y + g.dy));
+    point(g.x, g.y);
+  }
+}
+
+function fit() {
+  document.body.style.touchAction = document.documentElement.scrollHeight <= innerHeight + 1 ? "pinch-zoom" : "";
+}
+
+function later() {
+  clearTimeout(recapture);
+  recapture = setTimeout(capture, 250);
+}
+
+addEventListener("pointermove", e => {
+  if (e.pointerType === "touch") lastTouch = performance.now();
+  point(e.clientX, e.clientY);
+});
+for (const ev of ["pointerleave", "pointerup", "pointercancel"]) addEventListener(ev, () => { lx = ly = null; });
+addEventListener("resize", () => { fit(); later(); });
+addEventListener("scroll", later, { passive: true });
+addEventListener("click", e => {
+  if (e.target.closest("a")) return;
+  paint(rand() * 360);
+  shoot();
+});
+
+setInterval(tick, 1000);
+fit();
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  capture();
+  requestAnimationFrame(frame);
+  resize();
+}
+}
+</script>
+</body>
+</html>
