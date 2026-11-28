@@ -154,7 +154,7 @@ let life = new Float32Array(0), mv = new Float32Array(0), active = [];
 let mx = -999, my = -999, vx = 0, vy = 0, lx = null, ly = null;
 let errors = [], last = 0, dirty = false;
 
-const touchOnly = matchMedia("(hover: none)").matches;
+const touchOnly = matchMedia("(hover: none)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches;
 const ghost = { next: 1500, until: 0, x: 0, y: 0, dx: 0, dy: 0 };
 let lastTouch = -1e9, recapture;
 
@@ -475,11 +475,9 @@ addEventListener("scroll", later, { passive: true });
 
 setInterval(tick, 1000);
 fit();
-if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-  capture();
-  requestAnimationFrame(frame);
-  resize();
-}
+capture();
+requestAnimationFrame(frame);
+resize();
 }
 </script>
 </body>
