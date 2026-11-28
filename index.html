@@ -34,20 +34,29 @@ self.paint = hue => {
   let l = .5, top = hsl(hue, l);
   while (lum(top) < .25 && l < .8) top = hsl(hue, l += .02);
   const mix = t => hex(top.map((v, i) => Math.round(v * t + grey[i] * (1 - t))));
-  const opp = hex(hsl((hue + 180) % 360, l)).slice(1);
-  const plus = `<svg xmlns='http://www.w3.org/2000/svg' width='19' height='19'><path d='M9.5 1v17M1 9.5h17' stroke='%23${opp}' stroke-width='1.5'/></svg>`;
 
   self.FADE = fade.map(([t, p]) => [mix(t), p / 100]);
   root.setProperty("--fade", `linear-gradient(${fade.map(([t, p]) => mix(t) + " " + p + "%").join(", ")})`);
-  root.setProperty("--plus", `url("data:image/svg+xml,${plus.replace(/</g, "%3C").replace(/>/g, "%3E")}") 9 9, crosshair`);
 };
 
 paint(16.2);
 }
 </script>
+<script>
+if (location.hash === "#debug") {
+  const box = document.createElement("pre"), log = { info: "", errors: [] };
+  box.style.cssText = "position:fixed;left:6px;bottom:6px;z-index:9;margin:0;padding:6px;font:11px monospace;background:#000;color:#0f0;max-width:95vw;white-space:pre-wrap;pointer-events:none";
+  const show = () => { box.textContent = navigator.userAgent + "\nreduce-motion " + matchMedia("(prefers-reduced-motion: reduce)").matches + "  hover:none " + matchMedia("(hover: none)").matches + "\n" + log.info + "\n" + log.errors.join("\n"); };
+  addEventListener("error", e => { log.errors.push(e.message + " @" + e.lineno); show(); });
+  addEventListener("DOMContentLoaded", () => { document.body.append(box); show(); });
+  let n = 0; addEventListener("touchmove", () => n++, { passive: true });
+  self.DBG = o => { log.info = "touchmoves " + n + "  " + Object.entries(o).map(([k, v]) => k + " " + v).join("  "); show(); };
+}
+</script>
 <style>
-* { box-sizing: border-box; cursor: var(--plus, crosshair); }
-html { background: #bbb; }
+* { box-sizing: border-box; cursor: default; }
+a, a * { cursor: pointer; }
+html { background: #bbb; overscroll-behavior: none; }
 body {
   margin: 0;
   min-height: 100vh;
@@ -230,7 +239,7 @@ function shoot() {
 function resize() {
   let n; do n = pick(SIZES); while (n === B);
   const oldB = B, oldCols = cols, oldLife = life, oldActive = active;
-  B = n; R = 40 + rand() * 130;
+  B = n; R = 30 + rand() * 90;
   grid();
   for (const k of oldActive) {
     const x0 = (k % oldCols) * oldB, y0 = Math.floor(k / oldCols) * oldB;
@@ -324,7 +333,7 @@ function drawValues() {
 
 function drawErrors(now) {
   vctx.font = "500 11px " + FONT;
-  if (active.length && rand() < .08) {
+  if (active.length && rand() < .04) {
     const t = pick(ERRORS) + " 0x" + Math.floor(rand() * 256).toString(16).toUpperCase().padStart(2, "0");
     const w = Math.min(W, Math.ceil(vctx.measureText(t).width + 12 + rand() * 60)), h = rand() < .3 ? 36 : 18;
     errors.push({ t, w, h, born: now, life: 220 + rand() * 500, x: Math.floor(rand() * (W - w) / 8) * 8, y: Math.floor(rand() * (H - h) / 18) * 18 });
@@ -345,7 +354,8 @@ function frame(now) {
 
   haunt(now);
   vx *= .92; vy *= .92;
-  const speed = Math.hypot(vx, vy);
+  const speed = calm ? 0 : Math.hypot(vx, vy);
+  if (self.DBG && now % 250 < 20) self.DBG({ speed: speed.toFixed(1), blocks: active.length, B, W, H, snap: !!snap });
 
   if (!active.length && speed < .4 && !errors.length) {
     if (dirty) { ctx.clearRect(0, 0, W, H); vctx.clearRect(0, 0, vals.width, vals.height); dirty = false; }
@@ -356,9 +366,12 @@ function frame(now) {
   pctx.drawImage(snap, 0, 0);
   pctx.drawImage(mosh, 0, 0);
 
-  if (speed > .4 && rand() < .1) patch();
-  if (speed > 1 && rand() < .35) streak();
-  if (speed > 1 && rand() < .05) tear();
+  if (calm) vx = vy = 0;
+  else {
+    if (speed > .4 && rand() < .05) patch();
+    if (speed > 1 && rand() < .15) streak();
+    if (speed > 1 && rand() < .02) tear();
+  }
   decode(dt);
 
   vctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -366,11 +379,23 @@ function frame(now) {
   vctx.fillStyle = vctx.strokeStyle = GREY;
   vctx.textBaseline = "top";
   vctx.lineWidth = 1;
+  if (calm) { errors = []; return; }
   drawValues();
   drawErrors(now);
 }
 
+const texts = "header span, main span, main p, li, .social a", hit = document.createRange();
+let calm = false;
+
+function overText(x, y) {
+  const el = document.elementFromPoint(x, y), t = el && el.closest(texts);
+  if (!t) return false;
+  hit.selectNodeContents(t);
+  return [...hit.getClientRects()].some(r => x >= r.left - 3 && x <= r.right + 3 && y >= r.top - 3 && y <= r.bottom + 3);
+}
+
 function point(x, y) {
+  calm = overText(x, y);
   mx = x; my = y;
   if (lx !== null) { vx = vx * .6 + (mx - lx) * .4; vy = vy * .6 + (my - ly) * .4; }
   lx = mx; ly = my;
@@ -395,8 +420,11 @@ function haunt(now) {
   }
 }
 
+let locked = false;
+
 function fit() {
-  document.body.style.touchAction = document.documentElement.scrollHeight <= innerHeight + 1 ? "pinch-zoom" : "";
+  locked = document.documentElement.scrollHeight <= innerHeight + 1;
+  document.body.style.touchAction = locked ? "pinch-zoom" : "";
 }
 
 function later() {
@@ -422,9 +450,10 @@ addEventListener("touchstart", e => {
 }, { passive: true });
 addEventListener("touchmove", e => {
   const t = e.touches[0];
+  if (locked && e.touches.length === 1 && e.cancelable) e.preventDefault();
   lastTouch = performance.now();
   point(t.clientX, t.clientY);
-}, { passive: true });
+}, { passive: false });
 addEventListener("touchend", () => { lx = ly = null; }, { passive: true });
 
 addEventListener("pointerdown", e => { tap = { x: e.clientX, y: e.clientY, t: performance.now() }; });
@@ -433,6 +462,11 @@ addEventListener("pointerup", e => {
   const still = Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 10 && performance.now() - tap.t < 400;
   tap = null;
   if (!still) return;
+  paint(rand() * 360);
+  shoot();
+});
+for (const a of document.querySelectorAll("a")) a.addEventListener("pointerenter", e => {
+  if (e.pointerType === "touch") return;
   paint(rand() * 360);
   shoot();
 });
