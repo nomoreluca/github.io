@@ -42,17 +42,6 @@ self.paint = hue => {
 paint(16.2);
 }
 </script>
-<script>
-if (location.hash === "#debug") {
-  const box = document.createElement("pre"), log = { info: "", errors: [] };
-  box.style.cssText = "position:fixed;left:6px;bottom:6px;z-index:9;margin:0;padding:6px;font:11px monospace;background:#000;color:#0f0;max-width:95vw;white-space:pre-wrap;pointer-events:none";
-  const show = () => { box.textContent = navigator.userAgent + "\nreduce-motion " + matchMedia("(prefers-reduced-motion: reduce)").matches + "  hover:none " + matchMedia("(hover: none)").matches + "\n" + log.info + "\n" + log.errors.join("\n"); };
-  addEventListener("error", e => { log.errors.push(e.message + " @" + e.lineno); show(); });
-  addEventListener("DOMContentLoaded", () => { document.body.append(box); show(); });
-  let n = 0; addEventListener("touchmove", () => n++, { passive: true });
-  self.DBG = o => { log.info = "touchmoves " + n + "  " + Object.entries(o).map(([k, v]) => k + " " + v).join("  "); show(); };
-}
-</script>
 <style>
 * { box-sizing: border-box; cursor: default; }
 a, a * { cursor: pointer; }
@@ -135,6 +124,7 @@ canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0
 
 <script>
 {
+// every frame forgets a little of the one before.
 const TTL = 1.6;
 const SIZES = [5, 6, 6, 8, 8, 10, 12, 12, 16, 16, 20, 24, 32, 48, 64];
 const GREY = "#bbb";
@@ -355,7 +345,6 @@ function frame(now) {
   haunt(now);
   vx *= .92; vy *= .92;
   const speed = calm ? 0 : Math.hypot(vx, vy);
-  if (self.DBG && now % 250 < 20) self.DBG({ speed: speed.toFixed(1), blocks: active.length, B, W, H, snap: !!snap });
 
   if (!active.length && speed < .4 && !errors.length) {
     if (dirty) { ctx.clearRect(0, 0, W, H); vctx.clearRect(0, 0, vals.width, vals.height); dirty = false; }
